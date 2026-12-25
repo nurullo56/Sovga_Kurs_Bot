@@ -51,4 +51,11 @@ CREATE TABLE IF NOT EXISTS welcome_post (
     caption TEXT NOT NULL,
     updated_at INTEGER NOT NULL DEFAULT (unixepoch())
 );
+CREATE TABLE IF NOT EXISTS subscribe_post (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    photo_file_id TEXT,
+    caption TEXT NOT NULL,
+    updated_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+
 

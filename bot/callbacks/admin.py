@@ -21,3 +21,7 @@ class BroadcastCallback(CallbackData, prefix="bc"):
 
 class WelcomeActionCallback(CallbackData, prefix="wlc"):
     action: str
+
+
+class SubscribeMsgCallback(CallbackData, prefix="subm"):
+    action: str

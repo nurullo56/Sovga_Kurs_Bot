@@ -34,11 +34,22 @@ async def missing_channels(
 async def gate(bot: Bot, repo: Repository, user: User) -> bool:
     """Show the menu if subscribed, otherwise ask to subscribe."""
     if missing := await missing_channels(bot, repo, user.id):
-        await bot.send_message(
-            user.id,
-            txt.REQUIRE_SUBSCRIBE,
-            reply_markup=subscribe_kb(missing),
-        )
+        photo, text = await repo.get_subscribe_post()
+        caption = text if text else txt.REQUIRE_SUBSCRIBE
+        kb = subscribe_kb(missing)
+        if photo:
+            await bot.send_photo(
+                user.id,
+                photo=photo,
+                caption=caption,
+                reply_markup=kb,
+            )
+        else:
+            await bot.send_message(
+                user.id,
+                caption,
+                reply_markup=kb,
+            )
         return False
     await referral.confirm(bot, repo, user.id)
     return True

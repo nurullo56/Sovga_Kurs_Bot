@@ -5,7 +5,7 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message, MessageOriginChannel
 
-from bot.callbacks.admin import DeleteItemCallback
+from bot.callbacks.admin import DeleteItemCallback, SubscribeMsgCallback
 from bot.config import MAX_CHANNELS, MIN_CHANNELS
 from bot.db.models import Channel
 from bot.db.repositories import Repository
@@ -14,12 +14,15 @@ from bot.keyboards.admin import (
     BTN_CHANNEL_MGMT,
     BTN_DEL_CHANNEL,
     BTN_LIST_CHANNELS,
+    BTN_SUBSCRIBE_MSG,
     cancel_reply_kb,
     channel_mgmt_reply_kb,
     channels_delete_kb,
+    subscribe_msg_mgmt_kb,
 )
 from bot.states.admin import AdminForm as Form
 from bot.texts import admin as txt
+from bot.texts.user import REQUIRE_SUBSCRIBE
 
 router = Router()
 
@@ -112,3 +115,90 @@ async def delete_channel(
         txt.DELETE_CHANNEL_PROMPT,
         reply_markup=channels_delete_kb(channels),
     )
+
+
+# ================= OBUNA XABARINI SOZLASH =================
+async def send_subscribe_preview(
+    message_or_call: Message | CallbackQuery,
+    photo_file_id: str | None,
+    caption: str,
+) -> None:
+    target = (
+        message_or_call.message
+        if isinstance(message_or_call, CallbackQuery)
+        else message_or_call
+    )
+    kb = subscribe_msg_mgmt_kb()
+    if photo_file_id:
+        await target.answer_photo(
+            photo=photo_file_id,
+            caption=caption,
+            reply_markup=kb,
+        )
+    else:
+        await target.answer(
+            caption,
+            reply_markup=kb,
+        )
+
+
+@router.message(F.text == BTN_SUBSCRIBE_MSG)
+async def subscribe_msg_mgmt(
+    message: Message, state: FSMContext, repo: Repository
+) -> None:
+    await state.clear()
+    photo, text = await repo.get_subscribe_post()
+    caption = text if text else REQUIRE_SUBSCRIBE
+    await send_subscribe_preview(message, photo, caption)
+
+
+@router.callback_query(SubscribeMsgCallback.filter(F.action == "edit"))
+async def ask_new_subscribe_msg(call: CallbackQuery, state: FSMContext) -> None:
+    await call.answer()
+    await state.set_state(Form.subscribe_post)
+    await call.message.answer(
+        txt.ASK_SUBSCRIBE_MSG,
+        reply_markup=cancel_reply_kb(),
+    )
+
+
+@router.callback_query(SubscribeMsgCallback.filter(F.action == "reset"))
+async def reset_subscribe_msg_handler(
+    call: CallbackQuery, state: FSMContext, repo: Repository
+) -> None:
+    await state.clear()
+    await repo.reset_subscribe_post()
+    await call.answer("Standart holatga qaytarildi! 🔄", show_alert=True)
+    await call.message.answer(txt.SUBSCRIBE_MSG_RESET)
+    await send_subscribe_preview(call.message, None, REQUIRE_SUBSCRIBE)
+
+
+@router.message(Form.subscribe_post)
+async def save_subscribe_msg_handler(
+    message: Message, state: FSMContext, repo: Repository
+) -> None:
+    current_photo, current_text = await repo.get_subscribe_post()
+    photo_file_id: str | None = current_photo
+    caption: str = ""
+
+    if message.photo:
+        photo_file_id = message.photo[-1].file_id
+        caption = message.caption or current_text or REQUIRE_SUBSCRIBE
+    elif message.text:
+        caption = message.text.strip()
+    else:
+        await message.answer(
+            "Iltimos, rasm yoki matn yuboring:"
+        )
+        return
+
+    if not caption:
+        caption = current_text or REQUIRE_SUBSCRIBE
+
+    await repo.save_subscribe_post(photo_file_id, caption)
+    await state.clear()
+    await message.answer(
+        txt.SUBSCRIBE_MSG_UPDATED,
+        reply_markup=channel_mgmt_reply_kb(),
+    )
+    await send_subscribe_preview(message, photo_file_id, caption)

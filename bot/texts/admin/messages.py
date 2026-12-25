@@ -9,6 +9,20 @@ FORWARD_FROM_CHANNEL = "Kanaldan post yuboring."
 NOT_CHANNEL_ADMIN = "Bot kanalda admin emas."
 CHANNEL_SUCCESS = "✅ Kanallar: {total} ta{note}"
 CHANNEL_MGMT_TITLE = "📢 <b>Kanal boshqaruvi bo‘limi</b>\n\nQuyidagi amallardan birini tanlang:"
+SUBSCRIBE_MSG_MGMT_TITLE = (
+    "📢 <b>Majburiy obuna xabari sozlamasi</b>\n\n"
+    "Foydalanuvchi botga kirganda kanallarga a’zo bo‘lish taklifi ko‘rinadigan xabar.\n\n"
+    "Quyidagi amallardan birini tanlang:"
+)
+ASK_SUBSCRIBE_MSG = (
+    "Yangi obuna xabarini yuboring:\n\n"
+    "• Faqat matn ko‘rinishida yuborishingiz mumkin;\n"
+    "• Yoki rasm + izoh (caption) bilan yuborishingiz mumkin.\n\n"
+    "<i>Namuna:</i> Davom etish uchun homiy kanallarimizga obuna bo‘ling 👇"
+)
+SUBSCRIBE_MSG_UPDATED = "✅ Obuna xabari muvaffaqiyatli saqlandi!"
+SUBSCRIBE_MSG_RESET = "🔄 Obuna xabari standart holatga qaytarildi!"
+CURRENT_SUBSCRIBE_MSG_HEADER = "📋 <b>Hozirgi obuna xabari:</b>"
 COURSE_MGMT_TITLE = "📚 <b>Kurs boshqaruvi bo‘limi</b>\n\nQuyidagi amallardan birini tanlang:"
 WELCOME_POST_MGMT_TITLE = (
     "🖼 <b>Tabriknoma posti bo‘limi</b>\n\n"

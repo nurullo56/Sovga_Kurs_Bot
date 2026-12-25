@@ -10,6 +10,7 @@ BTN_CAMPAIGN = "🗓 Aksiya muddati"
 BTN_ADD_CHANNEL = "➕ Kanal qo‘shish"
 BTN_DEL_CHANNEL = "❌ Kanal o‘chirish"
 BTN_LIST_CHANNELS = "📋 Kanallar ro‘yxati"
+BTN_SUBSCRIBE_MSG = "✍️ Obuna xabarini sozlash"
 
 # Kurs boshqaruvi tugmalari
 BTN_ADD_COURSE = "➕ Kurs qo‘shish"
@@ -78,7 +79,10 @@ def channel_mgmt_reply_kb() -> ReplyKeyboardMarkup:
                 KeyboardButton(text=BTN_ADD_CHANNEL),
                 KeyboardButton(text=BTN_DEL_CHANNEL),
             ],
-            [KeyboardButton(text=BTN_LIST_CHANNELS)],
+            [
+                KeyboardButton(text=BTN_LIST_CHANNELS),
+                KeyboardButton(text=BTN_SUBSCRIBE_MSG),
+            ],
             [KeyboardButton(text=BTN_BACK)],
         ],
         resize_keyboard=True,

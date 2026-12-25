@@ -5,6 +5,7 @@ from bot.keyboards.admin.inline import (
     channels_delete_kb,
     course_options_kb,
     courses_list_kb,
+    subscribe_msg_mgmt_kb,
     welcome_post_mgmt_kb,
 )
 from bot.keyboards.admin.reply import (
@@ -25,6 +26,7 @@ from bot.keyboards.admin.reply import (
     BTN_LIST_CHANNELS,
     BTN_LIST_COURSES,
     BTN_STATS,
+    BTN_SUBSCRIBE_MSG,
     BTN_WELCOME_POST,
     admin_mgmt_reply_kb,
     admin_reply_kb,
@@ -41,6 +43,7 @@ __all__ = [
     "BTN_ADD_CHANNEL",
     "BTN_DEL_CHANNEL",
     "BTN_LIST_CHANNELS",
+    "BTN_SUBSCRIBE_MSG",
     "BTN_ADD_COURSE",
     "BTN_EDIT_COURSE",
     "BTN_LIST_COURSES",
@@ -64,4 +67,5 @@ __all__ = [
     "back_to_course_kb",
     "broadcast_confirm_kb",
     "welcome_post_mgmt_kb",
+    "subscribe_msg_mgmt_kb",
 ]

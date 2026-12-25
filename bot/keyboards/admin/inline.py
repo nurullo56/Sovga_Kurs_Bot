@@ -4,6 +4,7 @@ from bot.callbacks.admin import (
     BroadcastCallback,
     CourseActionCallback,
     DeleteItemCallback,
+    SubscribeMsgCallback,
     WelcomeActionCallback,
 )
 from bot.db.models import Channel, Course
@@ -108,6 +109,24 @@ def welcome_post_mgmt_kb() -> Markup:
             (
                 "🔄 Standart holatga qaytarish",
                 WelcomeActionCallback(action="reset").pack(),
+            )
+        ],
+    ])
+
+
+def subscribe_msg_mgmt_kb() -> Markup:
+    """Majburiy obuna xabarini boshqarish inline tugmalari"""
+    return markup([
+        [
+            (
+                "✏️ Xabarni o‘zgartirish",
+                SubscribeMsgCallback(action="edit").pack(),
+            )
+        ],
+        [
+            (
+                "🔄 Standart holatga qaytarish",
+                SubscribeMsgCallback(action="reset").pack(),
             )
         ],
     ])

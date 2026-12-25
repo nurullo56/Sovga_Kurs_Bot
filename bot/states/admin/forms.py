@@ -10,3 +10,4 @@ class AdminForm(StatesGroup):
     add_admin = State()
     broadcast_message = State()
     welcome_post = State()
+    subscribe_post = State()

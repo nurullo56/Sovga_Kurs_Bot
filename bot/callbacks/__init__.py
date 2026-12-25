@@ -3,6 +3,7 @@ from bot.callbacks.admin import (
     BroadcastCallback,
     CourseActionCallback,
     DeleteItemCallback,
+    SubscribeMsgCallback,
     WelcomeActionCallback,
 )
 from bot.callbacks.user import UserActionCallback
@@ -13,5 +14,6 @@ __all__ = [
     "CourseActionCallback",
     "BroadcastCallback",
     "WelcomeActionCallback",
+    "SubscribeMsgCallback",
     "UserActionCallback",
 ]
