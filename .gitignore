@@ -1,0 +1,28 @@
+# Environment variables / Maxfiy sozlamalar
+.env
+
+# Database / Ma'lumotlar bazasi
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Python cache / Baytkodlar
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments / Virtual muhit
+venv/
+.venv/
+env/
+ENV/
+
+# IDE & Muhitlar
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs / Log fayllar
+*.log
