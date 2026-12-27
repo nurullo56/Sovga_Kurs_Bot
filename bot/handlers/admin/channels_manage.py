@@ -23,6 +23,7 @@ from bot.keyboards.admin import (
 from bot.states.admin import AdminForm as Form
 from bot.texts import admin as txt
 from bot.texts.user import REQUIRE_SUBSCRIBE
+from bot.utils.emojis import strip_custom_emojis
 
 router = Router()
 
@@ -129,17 +130,32 @@ async def send_subscribe_preview(
         else message_or_call
     )
     kb = subscribe_msg_mgmt_kb()
-    if photo_file_id:
-        await target.answer_photo(
-            photo=photo_file_id,
-            caption=caption,
-            reply_markup=kb,
-        )
-    else:
-        await target.answer(
-            caption,
-            reply_markup=kb,
-        )
+    try:
+        if photo_file_id:
+            await target.answer_photo(
+                photo=photo_file_id,
+                caption=caption,
+                reply_markup=kb,
+            )
+        else:
+            await target.answer(
+                caption,
+                reply_markup=kb,
+            )
+    except Exception:
+        # Agar qandaydir maxsus emoji ID Telegramda xatolik bersa, xavfsiz tozalangan shaklda yuboramiz
+        safe_caption = strip_custom_emojis(caption)
+        if photo_file_id:
+            await target.answer_photo(
+                photo=photo_file_id,
+                caption=safe_caption,
+                reply_markup=kb,
+            )
+        else:
+            await target.answer(
+                safe_caption,
+                reply_markup=kb,
+            )
 
 
 @router.message(F.text == BTN_SUBSCRIBE_MSG)
@@ -181,11 +197,12 @@ async def save_subscribe_msg_handler(
     photo_file_id: str | None = current_photo
     caption: str = ""
 
+    raw_html = message.html_text.strip()
     if message.photo:
         photo_file_id = message.photo[-1].file_id
-        caption = message.caption or current_text or REQUIRE_SUBSCRIBE
+        caption = raw_html or current_text or REQUIRE_SUBSCRIBE
     elif message.text:
-        caption = message.text.strip()
+        caption = raw_html or current_text or REQUIRE_SUBSCRIBE
     else:
         await message.answer(
             "Iltimos, rasm yoki matn yuboring:"
@@ -201,4 +218,7 @@ async def save_subscribe_msg_handler(
         txt.SUBSCRIBE_MSG_UPDATED,
         reply_markup=channel_mgmt_reply_kb(),
     )
-    await send_subscribe_preview(message, photo_file_id, caption)
+    try:
+        await send_subscribe_preview(message, photo_file_id, caption)
+    except Exception:
+        pass

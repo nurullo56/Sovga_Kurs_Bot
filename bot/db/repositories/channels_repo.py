@@ -22,6 +22,13 @@ class ChannelsRepoMixin(BaseRepository):
             "DELETE FROM required_channels WHERE chat_id = ?", chat_id
         )
 
+    async def is_required_channel(self, chat_id: int) -> bool:
+        """Kanal homiy majburiy kanallar ro'yxatida borligini tekshiradi."""
+        row = await self._one(
+            "SELECT chat_id FROM required_channels WHERE chat_id = ?", chat_id
+        )
+        return row is not None
+
     async def get_subscribe_post(self) -> tuple[str | None, str | None]:
         """Qaytadi: (photo_file_id, caption). Agar sozlanmagan bo'lsa (None, None)."""
         row = await self._one(

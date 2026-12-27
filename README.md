@@ -60,7 +60,7 @@ Sovga_Kurs_Bot/
 │   │       ├── channels_repo.py # Majburiy kanallar
 │   │       ├── admins_repo.py   # Adminlar
 │   │       ├── reminders_repo.py# Eslatmalar
-│   │       ├── stats_repo.py    # Statistika
+│   │       ├── statistics_repo.py# Statistika
 │   │       └── welcome_repo.py  # Dinamik tabriknoma posti
 │   │
 │   ├── filters/                 # Maxsus filtrlar
@@ -79,7 +79,7 @@ Sovga_Kurs_Bot/
 │   │       ├── start.py         # /start va ro'yxatdan o'tish
 │   │       ├── subscription.py  # Obunani tekshirish
 │   │       ├── invite.py        # Taklif posti va havolalar
-│   │       ├── stats.py         # Natijalar va progress
+│   │       ├── statistics.py    # Natijalar va progress
 │   │       └── join.py          # Kurs kanaliga so'rovlarni tasdiqlash
 │   │
 │   ├── keyboards/               # Tugmalar moduli

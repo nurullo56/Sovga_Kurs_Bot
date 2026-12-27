@@ -21,6 +21,7 @@ class BroadcastCallback(CallbackData, prefix="bc"):
 
 class WelcomeActionCallback(CallbackData, prefix="wlc"):
     action: str
+    page: int = 1
 
 
 class SubscribeMsgCallback(CallbackData, prefix="subm"):

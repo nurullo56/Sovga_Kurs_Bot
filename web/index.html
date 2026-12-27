@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Sovg'a Kurs Boti — Admin Dashboard</title>
+  <!-- Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#0F172A',
+              card: '#1E293B',
+              border: '#334155',
+              accent: '#38BDF8',
+              emerald: '#34D399',
+              purple: '#A78BFA',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: var(--tg-theme-bg-color, #0F172A);
+      color: var(--tg-theme-text-color, #F8FAFC);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-brand-bg min-h-screen p-4 pb-12 custom-scrollbar">
+
+  <!-- Header -->
+  <header class="flex items-center justify-between pb-4 border-b border-brand-border mb-5">
+    <div>
+      <div class="flex items-center space-x-2">
+        <span class="text-xl">📊</span>
+        <h1 class="text-lg font-bold text-white tracking-wide">Admin Dashboard</h1>
+      </div>
+      <p id="admin-greeting" class="text-xs text-slate-400 mt-0.5">Sovg'a Kurs Boti tahlili</p>
+    </div>
+    <button onclick="refreshData()" class="p-2 rounded-xl bg-brand-card border border-brand-border hover:bg-slate-800 text-brand-accent active:scale-95 transition-all">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- KPI Cards Grid -->
+  <div class="grid grid-cols-2 gap-3 mb-5">
+    <!-- Card 1 -->
+    <div class="bg-brand-card p-3.5 rounded-2xl border border-brand-border shadow-sm">
+      <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+        <span>A'zolar</span>
+        <span class="text-base">👥</span>
+      </div>
+      <div id="stat-users" class="text-xl font-extrabold text-white">0</div>
+      <div class="text-[11px] text-brand-emerald mt-1 font-medium flex items-center">
+        <span>↗ Faol o'sish</span>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="bg-brand-card p-3.5 rounded-2xl border border-brand-border shadow-sm">
+      <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+        <span>Referallar</span>
+        <span class="text-base">🔗</span>
+      </div>
+      <div id="stat-refs" class="text-xl font-extrabold text-brand-accent">0</div>
+      <div class="text-[11px] text-slate-400 mt-1 font-medium">
+        Tasdiqlangan
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="bg-brand-card p-3.5 rounded-2xl border border-brand-border shadow-sm">
+      <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+        <span>Yutuqlar</span>
+        <span class="text-base">🎁</span>
+      </div>
+      <div id="stat-grants" class="text-xl font-extrabold text-brand-purple">0</div>
+      <div class="text-[11px] text-slate-400 mt-1 font-medium">
+        Ochilgan kurslar
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="bg-brand-card p-3.5 rounded-2xl border border-brand-border shadow-sm">
+      <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+        <span>Konversiya</span>
+        <span class="text-base">📈</span>
+      </div>
+      <div id="stat-conv" class="text-xl font-extrabold text-brand-emerald">0%</div>
+      <div class="text-[11px] text-slate-400 mt-1 font-medium">
+        Taklif unumdorligi
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 1: So'nggi 7 kunlik o'sish dinamikasi -->
+  <div class="bg-brand-card p-4 rounded-2xl border border-brand-border mb-5 shadow-sm">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+        <span>📈</span> So'nggi 7 kunlik o'sish
+      </h2>
+      <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-brand-accent border border-slate-700">Kunlik</span>
+    </div>
+    <div class="h-44">
+      <canvas id="growthChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 2: Kurslar va Yutuqlar Taqsimoti -->
+  <div class="bg-brand-card p-4 rounded-2xl border border-brand-border mb-5 shadow-sm">
+    <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-1.5">
+      <span>📚</span> Kurslar ochilish ulushi
+    </h2>
+    <div class="h-48 flex items-center justify-center">
+      <canvas id="coursesChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Top Leaderboard -->
+  <div class="bg-brand-card p-4 rounded-2xl border border-brand-border shadow-sm">
+    <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-1.5">
+      <span>🏆</span> Eng faol taklifchilar (Top 5)
+    </h2>
+    <div id="top-referrers-list" class="space-y-2.5 text-xs">
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50">
+        <div class="flex items-center space-x-2">
+          <span class="text-base">🥇</span>
+          <span class="font-medium text-white">Alisher Qodirov</span>
+        </div>
+        <span class="font-bold text-brand-accent">24 ta</span>
+      </div>
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50">
+        <div class="flex items-center space-x-2">
+          <span class="text-base">🥈</span>
+          <span class="font-medium text-white">Madina Usmonova</span>
+        </div>
+        <span class="font-bold text-brand-accent">18 ta</span>
+      </div>
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50">
+        <div class="flex items-center space-x-2">
+          <span class="text-base">🥉</span>
+          <span class="font-medium text-white">Javohir Toshmatov</span>
+        </div>
+        <span class="font-bold text-brand-accent">14 ta</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Action Button -->
+  <div class="mt-6 text-center">
+    <button onclick="closeApp()" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-sm active:scale-95 transition-all">
+      Yopish
+    </button>
+  </div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        document.getElementById('admin-greeting').innerText = `Xush kelibsiz, ${u.first_name}!`;
+      }
+    }
+
+    // Chart.js Ob'ektlari
+    let growthChartInst = null;
+    let coursesChartInst = null;
+
+    function initCharts(daysLabels, daysData, courseLabels, courseData) {
+      // 1. O'sish grafigi (Bar Chart)
+      const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+      growthChartInst = new Chart(ctxGrowth, {
+        type: 'bar',
+        data: {
+          labels: daysLabels,
+          datasets: [{
+            label: "Yangi a'zolar",
+            data: daysData,
+            backgroundColor: '#38BDF8',
+            borderRadius: 6,
+            borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94A3B8', font: { size: 10 } }
+            },
+            y: {
+              grid: { color: '#334155', drawBorder: false },
+              ticks: { color: '#94A3B8', font: { size: 10 }, precision: 0 }
+            }
+          }
+        }
+      });
+
+      // 2. Kurslar ulushi (Doughnut Chart)
+      const ctxCourses = document.getElementById('coursesChart').getContext('2d');
+      coursesChartInst = new Chart(ctxCourses, {
+        type: 'doughnut',
+        data: {
+          labels: courseLabels,
+          datasets: [{
+            data: courseData,
+            backgroundColor: ['#34D399', '#38BDF8', '#A78BFA', '#FBBF24'],
+            borderWidth: 2,
+            borderColor: '#1E293B',
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '70%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#F8FAFC', font: { size: 11 }, padding: 12 }
+            }
+          }
+        }
+      });
+    }
+
+    function renderStatistics(data) {
+      document.getElementById('stat-users').innerText = data.users.toLocaleString();
+      document.getElementById('stat-refs').innerText = data.refs.toLocaleString();
+      document.getElementById('stat-grants').innerText = data.grants.toLocaleString();
+      document.getElementById('stat-conv').innerText = data.conv + '%';
+
+      if (!growthChartInst) {
+        initCharts(data.growthDays, data.growthCounts, data.courseTitles, data.courseCounts);
+      } else {
+        growthChartInst.data.labels = data.growthDays;
+        growthChartInst.data.datasets[0].data = data.growthCounts;
+        growthChartInst.update();
+
+        coursesChartInst.data.labels = data.courseTitles;
+        coursesChartInst.data.datasets[0].data = data.courseCounts;
+        coursesChartInst.update();
+      }
+    }
+
+    function refreshData() {
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+      // Demo yoki integratsiya ma'lumotlari
+      const sampleData = {
+        users: 142,
+        refs: 58,
+        grants: 22,
+        conv: 40.8,
+        growthDays: ['20.12', '21.12', '22.12', '23.12', '24.12', '25.12', 'Bugun'],
+        growthCounts: [12, 18, 9, 24, 19, 28, 32],
+        courseTitles: ['Grafik Dizayn', 'SMM Kursi', 'Python Dasturlash'],
+        courseCounts: [12, 6, 4]
+      };
+      renderStatistics(sampleData);
+    }
+
+    function closeApp() {
+      if (tg) tg.close();
+    }
+
+    // Dastlabki yuklash
+    refreshData();
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 from aiogram import Bot, F, Router
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.types import CallbackQuery
+from aiogram.types import CallbackQuery, InputMediaPhoto
 
 from bot.callbacks.user import UserActionCallback
 from bot.db.repositories import Repository
@@ -48,12 +48,32 @@ async def back_to_welcome(
     photo, text = await repo.get_welcome_post()
     caption = text if text else txt.DEFAULT_WELCOME_POST
     try:
-        if call.message.photo:
-            await call.message.edit_caption(
-                caption=caption, reply_markup=menu_kb()
-            )
+        if photo:
+            if call.message.photo:
+                await call.message.edit_media(
+                    media=InputMediaPhoto(
+                        media=photo, caption=caption, parse_mode="HTML"
+                    ),
+                    reply_markup=menu_kb(),
+                )
+            else:
+                await call.message.delete()
+                await bot.send_photo(
+                    call.from_user.id,
+                    photo=photo,
+                    caption=caption,
+                    reply_markup=menu_kb(),
+                )
         else:
-            await call.message.edit_text(text=caption, reply_markup=menu_kb())
+            if call.message.photo:
+                await call.message.delete()
+                await bot.send_message(
+                    call.from_user.id,
+                    caption,
+                    reply_markup=menu_kb(),
+                )
+            else:
+                await call.message.edit_text(text=caption, reply_markup=menu_kb())
     except TelegramBadRequest as e:
         if "message is not modified" not in str(e).lower():
             pass

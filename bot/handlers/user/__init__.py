@@ -1,13 +1,14 @@
 from aiogram import Router
 
-from bot.handlers.user import invite, join, start, stats, subscription
+from bot.handlers.user import invite, join, start, statistics, subscription, verify
 
 router = Router()
 router.include_routers(
+    verify.router,
     start.router,
     subscription.router,
     invite.router,
-    stats.router,
+    statistics.router,
     join.router,
 )
 

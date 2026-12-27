@@ -5,34 +5,86 @@ from aiogram.types import InlineKeyboardMarkup as Markup
 from bot.callbacks.user import UserActionCallback
 from bot.db.models import Channel
 from bot.keyboards.common import markup
+from bot.utils.emojis import custom_btn
 
 
 def post_kb() -> Markup:
-    return markup([
-        [("📨 Taklif posti", UserActionCallback(action="post").pack())]
-    ])
+    return Markup(
+        inline_keyboard=[
+            [
+                custom_btn(
+                    text="Taklif posti",
+                    callback_data=UserActionCallback(action="post").pack(),
+                    emoji_name="rocket",
+                    style="primary",
+                )
+            ]
+        ]
+    )
 
 
 def next_goal_kb() -> Markup:
-    return markup([
-        [("📨 Taklif postini olish", UserActionCallback(action="post").pack())],
-        [("🔙 Asosiy shartlar", UserActionCallback(action="welcome").pack())],
-    ])
+    return Markup(
+        inline_keyboard=[
+            [
+                custom_btn(
+                    text="Taklif postini olish",
+                    callback_data=UserActionCallback(action="post").pack(),
+                    emoji_name="rocket",
+                    style="primary",
+                )
+            ],
+            [
+                custom_btn(
+                    text="Asosiy shartlar",
+                    callback_data=UserActionCallback(action="welcome").pack(),
+                    emoji_name="terms",
+                )
+            ],
+        ]
+    )
 
 
 def menu_kb() -> Markup:
-    return markup([
-        [("📨 Taklif posti", UserActionCallback(action="post").pack())],
-        [("📊 Natijam va kurslarim", UserActionCallback(action="my").pack())],
-    ])
+    return Markup(
+        inline_keyboard=[
+            [
+                custom_btn(
+                    text="Taklif posti",
+                    callback_data=UserActionCallback(action="post").pack(),
+                    emoji_name="rocket",
+                    style="primary",
+                )
+            ],
+            [
+                custom_btn(
+                    text="Natijam va kurslarim",
+                    callback_data=UserActionCallback(action="my").pack(),
+                    emoji_name="chart",
+                    style="success",
+                )
+            ],
+        ]
+    )
 
 
 def subscribe_kb(channels: list[Channel]) -> Markup:
-    rows = [[Button(text=c.title, url=c.invite_link)] for c in channels]
+    rows = [
+        [
+            custom_btn(
+                text=c.title,
+                url=c.invite_link,
+                emoji_name="fire",
+            )
+        ]
+        for c in channels
+    ]
     rows.append([
-        Button(
-            text="✅ Tekshirish",
+        custom_btn(
+            text="Tekshirish",
             callback_data=UserActionCallback(action="check").pack(),
+            emoji_name="check",
+            style="success",
         )
     ])
     return Markup(inline_keyboard=rows)
@@ -42,23 +94,34 @@ def share_kb(share_url: str, copy_content: str) -> Markup:
     safe_copy = copy_content[:256] if len(copy_content) > 256 else copy_content
     return Markup(
         inline_keyboard=[
-            [Button(text="🚀 Do‘stlarga ulashish", url=share_url)],
             [
-                Button(
-                    text="📋 Taklif matnini nusxalash",
+                custom_btn(
+                    text="Do‘stlarga ulashish",
+                    url=share_url,
+                    emoji_name="rocket",
+                    style="primary",
+                )
+            ],
+            [
+                custom_btn(
+                    text="Taklif matnini nusxalash",
                     copy_text=CopyTextButton(text=safe_copy),
+                    emoji_name="lightning",
                 )
             ],
             [
-                Button(
-                    text="📊 Natijam va kurslarim",
+                custom_btn(
+                    text="Natijam va kurslarim",
                     callback_data=UserActionCallback(action="my").pack(),
+                    emoji_name="chart",
+                    style="success",
                 )
             ],
             [
-                Button(
-                    text="🔙 Asosiy shartlar",
+                custom_btn(
+                    text="Asosiy shartlar",
                     callback_data=UserActionCallback(action="welcome").pack(),
+                    emoji_name="terms",
                 )
             ],
         ]

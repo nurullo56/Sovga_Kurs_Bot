@@ -10,13 +10,14 @@ from bot.keyboards.user import next_goal_kb
 from bot.services import rewards
 from bot.services.subscription import gate
 from bot.texts import user as txt
+from bot.utils.emojis import strip_custom_emojis, tg_emoji
 
 router = Router()
 
 
 @router.callback_query(UserActionCallback.filter(F.action == "my"))
 @router.callback_query(F.data == "my")
-async def my_stats(call: CallbackQuery, bot: Bot, repo: Repository) -> None:
+async def my_statistics(call: CallbackQuery, bot: Bot, repo: Repository) -> None:
     await call.answer()
     user_id = call.from_user.id
     if not await gate(bot, repo, call.from_user):
@@ -32,21 +33,30 @@ async def my_stats(call: CallbackQuery, bot: Bot, repo: Repository) -> None:
     granted = await repo.granted_courses(user_id)
     granted_ids = {c.id for c in granted}
 
+    chart_ico = tg_emoji("chart", "📊")
+    users_ico = tg_emoji("users", "👥")
+    book_ico = tg_emoji("book", "📚")
+    check_ico = tg_emoji("check", "✅")
+    gift_ico = tg_emoji("gift", "🎁")
+    lock_ico = tg_emoji("lock", "🔒")
+    lightning_ico = tg_emoji("lightning", "⚡")
+    trophy_ico = tg_emoji("trophy", "🏆")
+
     lines = [
-        "📊 <b>Sizning natijangiz:</b>\n"
-        f"👥 Jami takliflaringiz: <b>{invited} ta</b>\n",
-        "📚 <b>Kurslar holati:</b>",
+        f"{chart_ico} <b>Sizning natijangiz:</b>\n"
+        f"{users_ico} Jami takliflaringiz: <b>{invited} ta</b>\n",
+        f"{book_ico} <b>Kurslar holati:</b>",
     ]
     nearest_locked = None
     for idx, c in enumerate(all_courses, 1):
         if c.id in granted_ids:
             lines.append(
-                f"✅ {idx}. {escape(c.title)} ({c.required_refs} ta) — <b>OCHILGAN</b> 🎁"
+                f"{check_ico} {idx}. {escape(c.title)} ({c.required_refs} ta) — <b>OCHILGAN</b> {gift_ico}"
             )
         else:
             need = c.required_refs - invited
             lines.append(
-                f"🔒 {idx}. {escape(c.title)} ({c.required_refs} ta) — Yana {need} ta qoldi!"
+                f"{lock_ico} {idx}. {escape(c.title)} ({c.required_refs} ta) — Yana {need} ta qoldi!"
             )
             if nearest_locked is None:
                 nearest_locked = (c, need)
@@ -54,37 +64,49 @@ async def my_stats(call: CallbackQuery, bot: Bot, repo: Repository) -> None:
     if nearest_locked:
         c, need = nearest_locked
         bar = txt.render_progress_bar(invited, c.required_refs)
-        lines.append(f"\n⚡️ <b>{escape(c.title)}</b> gacha progress:\n{bar}")
+        lines.append(f"\n{lightning_ico} <b>{escape(c.title)}</b> gacha progress:\n{bar}")
         lines.append(
             f"\nKeyingi kursni ochish uchun yana <b>{need} ta</b> do‘stingizni taklif qiling! 👇"
         )
     elif all_courses:
         lines.append(
-            "\n🏆 <b>Tabriklaymiz! Barcha mavjud kurslarni ochib bo‘ldingiz!</b>"
+            f"\n{trophy_ico} <b>Tabriklaymiz! Barcha mavjud kurslarni ochib bo‘ldingiz!</b>"
         )
 
-    stats_content = "\n".join(lines)
+    statistics_content = "\n".join(lines)
     kb = next_goal_kb()
     try:
         if call.message.photo:
             await call.message.edit_caption(
-                caption=stats_content, reply_markup=kb
+                caption=statistics_content, reply_markup=kb
             )
         else:
-            await call.message.edit_text(text=stats_content, reply_markup=kb)
+            await call.message.edit_text(text=statistics_content, reply_markup=kb)
     except TelegramBadRequest as e:
-        if "message is not modified" not in str(e).lower():
+        err_str = str(e).lower()
+        if "document_invalid" in err_str:
+            clean_content = strip_custom_emojis(statistics_content)
+            try:
+                if call.message.photo:
+                    await call.message.edit_caption(caption=clean_content, reply_markup=kb)
+                else:
+                    await call.message.edit_text(text=clean_content, reply_markup=kb)
+            except Exception:
+                await bot.send_message(user_id, clean_content, reply_markup=kb)
+        elif "message is not modified" not in err_str:
             await bot.send_message(
                 user_id,
-                stats_content,
+                statistics_content,
                 reply_markup=kb,
             )
     except Exception:
         await bot.send_message(
             user_id,
-            stats_content,
+            statistics_content,
             reply_markup=kb,
         )
 
+    course_rank = {c.id: idx for idx, c in enumerate(all_courses)}
     for course in granted:
-        await rewards.send_course(bot, user_id, course)
+        c_idx = course_rank.get(course.id, 0)
+        await rewards.send_course(bot, user_id, course, course_idx=c_idx)

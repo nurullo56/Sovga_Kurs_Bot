@@ -1,7 +1,7 @@
 from aiogram.types import KeyboardButton, ReplyKeyboardMarkup
 
 # Asosiy admin menyu tugmalari
-BTN_STATS = "📊 Statistika"
+BTN_STATISTICS = "📊 Statistika"
 BTN_CHANNEL_MGMT = "📢 Kanal boshqaruvi"
 BTN_COURSE_MGMT = "📚 Kurs boshqaruvi"
 BTN_CAMPAIGN = "🗓 Aksiya muddati"
@@ -29,6 +29,9 @@ BTN_BROADCAST = "✉️ Xabar yuborish"
 # Tabriknoma posti tugmasi
 BTN_WELCOME_POST = "🖼 Tabriknoma posti"
 
+# Custom emojilarni sozlash tugmasi
+BTN_SET_EMOJIS = "✨ Emojilarni sozlash"
+
 # Umumiy navigatsiya tugmalari
 BTN_BACK = "🔙 Orqaga"
 BTN_CANCEL = "🔙 Bekor qilish"
@@ -38,7 +41,10 @@ def admin_reply_kb() -> ReplyKeyboardMarkup:
     """Asosiy admin menyusi"""
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text=BTN_STATS)],
+            [
+                KeyboardButton(text=BTN_STATISTICS),
+                KeyboardButton(text=BTN_SET_EMOJIS),
+            ],
             [
                 KeyboardButton(text=BTN_CHANNEL_MGMT),
                 KeyboardButton(text=BTN_COURSE_MGMT),

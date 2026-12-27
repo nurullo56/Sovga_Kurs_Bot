@@ -6,6 +6,10 @@ class UsersRepoMixin(BaseRepository):
         rows = await self._all("SELECT tg_id FROM users")
         return [r[0] for r in rows]
 
+    async def get_all_users_with_names(self) -> list[tuple[int, str]]:
+        rows = await self._all("SELECT tg_id, full_name FROM users")
+        return [(r[0], r[1]) for r in rows]
+
     async def get_user(self, tg_id: int) -> tuple[int, str] | None:
         row = await self._one(
             "SELECT tg_id, full_name FROM users WHERE tg_id = ?", tg_id
@@ -52,8 +56,42 @@ class UsersRepoMixin(BaseRepository):
     async def count_referrals(self, user_id: int, campaign_id: int) -> int:
         row = await self._one(
             "SELECT COUNT(*) FROM referrals WHERE referrer_id = ? "
-            "AND campaign_id = ? AND confirmed_at IS NOT NULL",
+            "AND campaign_id = ? AND confirmed_at IS NOT NULL AND is_active = 1",
             user_id,
             campaign_id,
         )
         return row[0] if row else 0
+
+    async def deactivate_referral(
+        self, invitee: int
+    ) -> tuple[int, int] | None:
+        """Referal kanaldan chiqqanda uni nofaol qiladi va (referrer_id, campaign_id) qaytaradi."""
+        rows = await self._all(
+            "UPDATE referrals SET is_active = 0, unsubscribed_at = unixepoch() "
+            "WHERE invitee_id = ? AND confirmed_at IS NOT NULL AND is_active = 1 "
+            "RETURNING referrer_id, campaign_id",
+            invitee,
+        )
+        return (rows[0][0], rows[0][1]) if rows else None
+
+    async def reactivate_referral(
+        self, invitee: int
+    ) -> tuple[int, int] | None:
+        """Referal kanalga qaytib kirganda uni yana faollashtiradi va (referrer_id, campaign_id) qaytaradi."""
+        rows = await self._all(
+            "UPDATE referrals SET is_active = 1, unsubscribed_at = NULL "
+            "WHERE invitee_id = ? AND confirmed_at IS NOT NULL AND is_active = 0 "
+            "RETURNING referrer_id, campaign_id",
+            invitee,
+        )
+        return (rows[0][0], rows[0][1]) if rows else None
+
+    async def get_referral_info(
+        self, invitee: int
+    ) -> tuple[int, int, int] | None:
+        """Referalning (referrer_id, campaign_id, is_active) ma'lumotlarini qaytaradi."""
+        row = await self._one(
+            "SELECT referrer_id, campaign_id, is_active FROM referrals WHERE invitee_id = ?",
+            invitee,
+        )
+        return (row[0], row[1], row[2]) if row else None

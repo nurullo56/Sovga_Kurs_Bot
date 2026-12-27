@@ -2,11 +2,15 @@ from bot.keyboards.admin.inline import (
     admins_delete_kb,
     back_to_course_kb,
     broadcast_confirm_kb,
+    broadcast_final_confirm_kb,
     channels_delete_kb,
     course_options_kb,
     courses_list_kb,
+    statistics_options_kb,
     subscribe_msg_mgmt_kb,
     welcome_post_mgmt_kb,
+    emoji_wizard_kb,
+    wizard_kb,
 )
 from bot.keyboards.admin.reply import (
     BTN_ADD_ADMIN,
@@ -25,9 +29,10 @@ from bot.keyboards.admin.reply import (
     BTN_LIST_ADMINS,
     BTN_LIST_CHANNELS,
     BTN_LIST_COURSES,
-    BTN_STATS,
+    BTN_STATISTICS,
     BTN_SUBSCRIBE_MSG,
     BTN_WELCOME_POST,
+    BTN_SET_EMOJIS,
     admin_mgmt_reply_kb,
     admin_reply_kb,
     cancel_reply_kb,
@@ -36,7 +41,7 @@ from bot.keyboards.admin.reply import (
 )
 
 __all__ = [
-    "BTN_STATS",
+    "BTN_STATISTICS",
     "BTN_CHANNEL_MGMT",
     "BTN_COURSE_MGMT",
     "BTN_CAMPAIGN",
@@ -53,6 +58,7 @@ __all__ = [
     "BTN_LIST_ADMINS",
     "BTN_BROADCAST",
     "BTN_WELCOME_POST",
+    "BTN_SET_EMOJIS",
     "BTN_BACK",
     "BTN_CANCEL",
     "admin_reply_kb",
@@ -66,6 +72,10 @@ __all__ = [
     "course_options_kb",
     "back_to_course_kb",
     "broadcast_confirm_kb",
+    "broadcast_final_confirm_kb",
     "welcome_post_mgmt_kb",
     "subscribe_msg_mgmt_kb",
+    "statistics_options_kb",
+    "emoji_wizard_kb",
+    "wizard_kb",
 ]

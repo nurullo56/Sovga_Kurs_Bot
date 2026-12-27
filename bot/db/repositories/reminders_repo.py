@@ -8,13 +8,13 @@ class RemindersRepoMixin(BaseRepository):
         """(user_id, invited, course_id, title): nearest locked course."""
         rows = await self._all(
             """
-            WITH stats AS (
+            WITH statistics AS (
                 SELECT referrer_id AS uid, COUNT(*) AS n FROM referrals
                 WHERE campaign_id = ?1 AND confirmed_at IS NOT NULL
                 GROUP BY referrer_id
             )
             SELECT s.uid, s.n, c.id, c.title, MIN(c.required_refs)
-            FROM stats s JOIN courses c
+            FROM statistics s JOIN courses c
               ON c.campaign_id = ?1 AND c.is_active = 1
              AND c.required_refs > s.n
             GROUP BY s.uid
@@ -38,7 +38,7 @@ class RemindersRepoMixin(BaseRepository):
         """
         return await self._all(
             """
-            WITH user_stats AS (
+            WITH user_statistics AS (
                 SELECT
                     u.tg_id AS uid,
                     COUNT(r.invitee_id) AS n,
@@ -56,7 +56,7 @@ class RemindersRepoMixin(BaseRepository):
                 c.id,
                 c.title,
                 c.required_refs - s.n AS need
-            FROM user_stats s
+            FROM user_statistics s
             JOIN courses c
                 ON c.campaign_id = ?1
                 AND c.is_active = 1

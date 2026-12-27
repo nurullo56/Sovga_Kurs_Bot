@@ -11,3 +11,5 @@ class AdminForm(StatesGroup):
     broadcast_message = State()
     welcome_post = State()
     subscribe_post = State()
+    invite_post = State()
+    custom_emoji_step = State()

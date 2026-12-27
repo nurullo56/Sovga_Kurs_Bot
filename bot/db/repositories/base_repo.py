@@ -21,6 +21,28 @@ class BaseRepository:
             )
         except Exception:
             pass
+        try:
+            await conn.execute(
+                "ALTER TABLE referrals ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1"
+            )
+        except Exception:
+            pass
+        try:
+            await conn.execute(
+                "ALTER TABLE referrals ADD COLUMN unsubscribed_at INTEGER"
+            )
+        except Exception:
+            pass
+        try:
+            await conn.execute(
+                "CREATE TABLE IF NOT EXISTS invite_post ("
+                "id INTEGER PRIMARY KEY CHECK (id = 1), "
+                "photo_file_id TEXT, "
+                "caption TEXT, "
+                "updated_at INTEGER NOT NULL DEFAULT (unixepoch()))"
+            )
+        except Exception:
+            pass
         return cls(conn)
 
     async def close(self) -> None:
